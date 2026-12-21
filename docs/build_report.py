@@ -95,9 +95,6 @@ def draw_report(path, args):
     p('Problem Definition and Related Work', 'subtitle')
     p(f'<b>{escape(args.name)}</b> &nbsp;&nbsp; Student ID {escape(args.student_id)}<br/>Individual graduation project &nbsp;&nbsp; Week 2')
 
-    sub('Project Charter')
-    p('This charter records the Week 1 project fundamentals for PA1. This is the first assignment and no instructor feedback has been received. The project topic and comparison set are proposed for instructor and graduation project supervisor approval.')
-
     sub('Problem and evidence')
     p('At a shared campus equipment desk, staff need to know whether a specific tagged item is available, who has it if it is out, and when it is due. When checkout and return records are incomplete or out of date, staff cannot reliably make that decision or follow up on late loans. The same uncertainty affects the next borrower who needs the item for coursework.')
     p(f'{source_link("1", "Barnard College’s equipment room policy")} requires patrons to return gear by a scheduled end time and explains that late returns limit access for other users. The {source_link("2", "Cronkite Equipment Lab policy at Arizona State University")} sets a maximum loan period and uses assigned return times and consequences for late returns. These policies establish why borrower and deadline records matter in this setting.')
@@ -160,10 +157,10 @@ def draw_report(path, args):
 
     sub('150-hour course budget')
     table(['Work package', 'Hours', 'Work package', 'Hours'], [
-        ['Charter, evidence and scope review', '18', 'Account setup and migrations', '14'],
-        ['Item and borrower records', '18', 'Checkout, return and history', '32'],
-        ['Active and overdue views', '14', 'Testing and baseline comparison', '26'],
-        ['Setup guide, restore and demo', '16', 'Contingency', '12'],
+        ['1. Charter, evidence and scope review', '18', '2. Account setup and migrations', '14'],
+        ['3. Item and borrower records', '18', '4. Checkout, return and history', '32'],
+        ['5. Active and overdue views', '14', '6. Testing and baseline comparison', '26'],
+        ['7. Setup guide, restore and demo', '16', '8. Contingency', '12'],
     ], [193, 54, 188, 54])
 
     sub('Technology choices and trade-offs')
