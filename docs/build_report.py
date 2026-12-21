@@ -141,23 +141,23 @@ def draw_report(path, args):
         ['Concurrent checkout integrity', 'In 20 of 20 runs, exactly one checkout succeeds and exactly one open loan remains.', 'Submit requests for the same available tag from two independent staff sessions. Inspect responses and stored rows after each run.'],
         ['Overdue list accuracy', 'Exact expected asset and borrower set in all 10 fixture states.', 'Test a frozen clock with due-before, due-at and due-after cases. Verify that a returned loan never appears in the active overdue list.'],
         ['Operator access control', 'All six planned authorization checks pass.', 'Check signed-out and signed-in non-operator access for blocked read/write, ordinary operator access, and administrator-only account management.'],
-        ['Desk task performance', 'Median successful overdue lookup at least 25% faster than the workbook. Checkout and return medians no slower, with no additional task errors or failures.', 'Use the paired runs above. Report time and success/error counts per tool and task. Compute percentage improvement against the workbook median.'],
+        ['Desk task performance', 'Median successful overdue lookup at least 25% faster than the workbook. Checkout and return medians no slower, with no additional task errors or failures.', 'Use the paired runs in section 2B. Report time and success/error counts per tool and task. Compute percentage improvement against the workbook median.'],
     ], [111, 159, 219])
 
     section('3. Required comparison matrix')
-    p('The comparison uses official product documentation. The same three criteria apply to all solutions. The fit assessment is based on documented workflows. Usability, measured task times and simultaneous-write behavior are unknown without testing.')
+    p('The comparison uses official product documentation. The evidence titles in each row correspond to source links in References. Usability, task times and simultaneous-write behavior are unknown without testing.')
     p('<b>A. Availability.</b> Can staff identify an individual item and tell whether it is available?<br/><b>B. Loan lifecycle.</b> Can staff issue it to a specific person with a deadline and record its return?<br/><b>C. Overdue handling.</b> How does the documented workflow surface late loans?')
 
     table(['Solution and evidence', 'Findings by criterion', 'Strengths and limitations', 'Relevance'], [
-        ['<b>Snipe-IT</b>',
+        ['<b>Snipe-IT</b><br/>Inventory Basics<br/>Calendar<br/>Email Alerts<br/>Installation',
          '<b>A.</b> Unique tags and assignment status.<br/><b>B.</b> User assignment, expected check-in and check-in actions.<br/><b>C.</b> The calendar shows expected dates and scheduled email can flag approaching or due returns.',
          'Assignment prevents a second checkout before return. Self-hosting requires PHP and a MySQL or MariaDB database. Scheduled email also requires a scheduler when self-hosted.',
          'Use tag-based lookup and the one-open-loan rule. The MVP can surface late loans in the browser with fewer deployment components.'],
-        ['<b>Cheqroom</b>',
+        ['<b>Cheqroom</b><br/>Create and Manage Check-outs and Check-ins<br/><br/>Mark Your Items as Unavailable',
          '<b>A.</b> Item status and configurable availability.<br/><b>B.</b> Checkout names a user and sets dates. Staff can return selected items or kits.<br/><b>C.</b> Open checkout can have Overdue status.',
          'The multi-item flow supports partial returns. Draft checkouts can hold items out of availability, so staff must manage stale drafts or configure cleanup.',
          'Use explicit overdue status. A one-item immediate handover can omit draft checkouts, reservations and partial-return logic.'],
-        ['<b>myTurn</b>',
+        ['<b>myTurn</b><br/>Item Check In / Check Out and Renewal<br/><br/>Loan Life Cycle',
          '<b>A.</b> Staff look up items by internal ID. Post-return availability can depend on status and reservation settings.<br/><b>B.</b> A member cart records issue, due date and return.<br/><b>C.</b> Cart warnings and optional overdue emails are documented.',
          'The same cart can issue, renew and return multiple items. Staff confirm a cart transaction even for one item, through a workflow that can also handle memberships and fees.',
          'Keep a staff-mediated workflow and per-loan dates. A dedicated outstanding-loan list fits the proposed desk’s narrower process.'],
@@ -168,12 +168,12 @@ def draw_report(path, args):
 
     section('4. Submission evidence and references')
     sub('Individual contribution and prior-work snapshot')
-    p(f'{escape(args.name)} selected the topic and is the sole student responsible for reviewing the evidence, validating the local workflow, implementing and testing the software, maintaining the repository and defending the work. The PA1 draft and planning artifacts were prepared with AI assistance. No earlier prototype, dataset or code was supplied or incorporated. Development and evaluation are planned course work.')
+    p(f'{escape(args.name)} selected the topic and is the sole student responsible for reviewing the evidence, validating the local workflow, implementing and testing the software, maintaining the repository and defending the work. No earlier prototype, dataset or code was supplied or incorporated. Development and evaluation are planned course work.')
 
     sub('Repository and task board')
     if args.repository_url and args.board_url:
         p(f'<b>Project repository</b> {escape(args.repository_url)}<br/><b>Project task board</b> {escape(args.board_url)}')
-        p('The board links each task to its GitHub issue. See <b>docs/prior-work.md</b> for the starting snapshot and <b>docs/ai-log.md</b> for the AI use log.')
+        p('The board links each task to its GitHub issue. The prior-work snapshot is in <b>docs/prior-work.md</b>. The AI log in <b>docs/ai-log.md</b> records assistance with the report draft, comparison matrix, evaluation plan, task board and defence notes.')
         if args.attach:
             p('A copy of the repository is embedded in this PDF as a ZIP archive.')
     else:
