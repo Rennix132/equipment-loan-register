@@ -3,6 +3,7 @@
 Individual graduation project proposal for a single campus equipment desk. PA1 covers the charter, comparison of existing solutions, baseline and acceptance targets. Implementation and evaluation are planned course work.
 
 - [Task board](TASK_BOARD.md)
+- [GitHub Issues](https://github.com/Rennix132/equipment-loan-register/issues)
 - [Prior-work and PA1 evidence](docs/prior-work.md)
 - [AI use and key prompts](docs/ai-log.md)
 - [References and source URLs](docs/references.md)

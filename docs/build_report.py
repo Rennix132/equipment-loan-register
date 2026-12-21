@@ -172,7 +172,10 @@ def draw_report(path, args):
 
     sub('Repository and task board')
     if args.repository_url and args.board_url:
-        p(f'<b>Project repository</b> {escape(args.repository_url)}<br/><b>Project task board</b> {escape(args.board_url)}. See <b>docs/prior-work.md</b> for the starting snapshot and <b>docs/ai-log.md</b> for the AI use log.')
+        p(f'<b>Project repository</b> {escape(args.repository_url)}<br/><b>Project task board</b> {escape(args.board_url)}')
+        p('The board links each task to its GitHub issue. See <b>docs/prior-work.md</b> for the starting snapshot and <b>docs/ai-log.md</b> for the AI use log.')
+        if args.attach:
+            p('A copy of the repository is embedded in this PDF as a ZIP archive.')
     else:
         location = 'The ZIP is embedded in this PDF.' if args.attach else 'The ZIP is supplied separately.'
         p(f'The project repository and versioned <b>TASK_BOARD.md</b> are supplied in <b>equipment-loan-register.zip</b>. {location} The archive includes Git history, the prior-work snapshot and the AI log. Reviewer-accessible hosted URLs are pending.')
