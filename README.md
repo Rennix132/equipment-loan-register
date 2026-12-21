@@ -5,6 +5,7 @@ Individual graduation project proposal for a single campus equipment desk. PA1 c
 - [Task board](TASK_BOARD.md)
 - [Prior-work and PA1 evidence](docs/prior-work.md)
 - [AI use and key prompts](docs/ai-log.md)
+- [References and source URLs](docs/references.md)
 - [Report source](docs/build_report.py)
 
 The course artifacts were prepared in this repository. Git history records their creation under the assistant's identity. The student should record their own review, feedback and subsequent work in their own commits.

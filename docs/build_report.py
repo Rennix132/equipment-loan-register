@@ -40,14 +40,6 @@ SOURCES = {
 }
 
 
-def hyperlink(label, url):
-    return f'<link href="{escape(url, quote=True)}" color="#000000"><u>{escape(label)}</u></link>'
-
-
-def source_link(key, label):
-    return hyperlink(label, SOURCES[key][1])
-
-
 def draw_report(path, args):
     pdfmetrics.registerFont(TTFont('Report', str(args.font)))
     pdfmetrics.registerFont(TTFont('ReportBold', str(args.bold_font)))
@@ -97,7 +89,7 @@ def draw_report(path, args):
 
     sub('Problem and evidence')
     p('At a shared campus equipment desk, staff need to know whether a specific tagged item is available, who has it if it is out, and when it is due. When checkout and return records are incomplete or out of date, staff cannot reliably make that decision or follow up on late loans. The same uncertainty affects the next borrower who needs the item for coursework.')
-    p(f'{source_link("1", "Barnard College’s equipment room policy")} requires patrons to return gear by a scheduled end time and explains that late returns limit access for other users. The {source_link("2", "Cronkite Equipment Lab policy at Arizona State University")} sets a maximum loan period and uses assigned return times and consequences for late returns. These policies establish why borrower and deadline records matter in this setting.')
+    p('Barnard College’s equipment room policy requires patrons to return gear by a scheduled end time and explains that late returns limit access for other users. The Cronkite Equipment Lab policy at Arizona State University sets a maximum loan period and uses assigned return times and consequences for late returns. These policies establish why borrower and deadline records matter in this setting.')
     p('The proposed setting is a single university media or teaching lab. Its actual tools, loan volume and incident rate are unknown. A short walkthrough with the custodian should verify the workflow and whether overdue tracking is a local pain point before implementation.')
 
     sub('Stakeholders')
@@ -115,16 +107,16 @@ def draw_report(path, args):
     p('<b>A. Availability.</b> Can staff identify an individual item and tell whether it is available?<br/><b>B. Loan lifecycle.</b> Can staff issue it to a specific person with a deadline and record its return?<br/><b>C. Overdue handling.</b> How does the documented workflow surface late loans?')
 
     table(['Solution and evidence', 'Findings by criterion', 'Strengths and limitations', 'Relevance'], [
-        [f'<b>{source_link("3a", "Snipe-IT")}</b>',
-         f'<b>A.</b> {source_link("3a", "Unique tags and assignment status")}.<br/><b>B.</b> User assignment, {source_link("3b", "expected check-in")} and check-in actions.<br/><b>C.</b> The calendar shows expected dates and {source_link("3c", "scheduled email")} can flag approaching or due returns.',
-         f'Assignment prevents a second checkout before return. {source_link("3d", "Self-hosting requires PHP and a MySQL or MariaDB database")}. Scheduled email also requires a scheduler when self-hosted.',
+        ['<b>Snipe-IT</b>',
+         '<b>A.</b> Unique tags and assignment status.<br/><b>B.</b> User assignment, expected check-in and check-in actions.<br/><b>C.</b> The calendar shows expected dates and scheduled email can flag approaching or due returns.',
+         'Assignment prevents a second checkout before return. Self-hosting requires PHP and a MySQL or MariaDB database. Scheduled email also requires a scheduler when self-hosted.',
          'Use tag-based lookup and the one-open-loan rule. The MVP can surface late loans in the browser with fewer deployment components.'],
-        [f'<b>{source_link("4a", "Cheqroom")}</b>',
-         f'<b>A.</b> {source_link("4b", "Item status and configurable availability")}.<br/><b>B.</b> Checkout names a user and sets dates. Staff can return selected items or kits.<br/><b>C.</b> Open checkout can have {source_link("4a", "Overdue status")}.',
+        ['<b>Cheqroom</b>',
+         '<b>A.</b> Item status and configurable availability.<br/><b>B.</b> Checkout names a user and sets dates. Staff can return selected items or kits.<br/><b>C.</b> Open checkout can have Overdue status.',
          'The multi-item flow supports partial returns. Draft checkouts can hold items out of availability, so staff must manage stale drafts or configure cleanup.',
          'Use explicit overdue status. A one-item immediate handover can omit draft checkouts, reservations and partial-return logic.'],
-        [f'<b>{source_link("5a", "myTurn")}</b>',
-         f'<b>A.</b> Staff look up items by internal ID. Post-return availability can depend on status and reservation settings.<br/><b>B.</b> A {source_link("5a", "member cart")} records issue, due date and return.<br/><b>C.</b> Cart warnings and {source_link("5b", "optional overdue emails")} are documented.',
+        ['<b>myTurn</b>',
+         '<b>A.</b> Staff look up items by internal ID. Post-return availability can depend on status and reservation settings.<br/><b>B.</b> A member cart records issue, due date and return.<br/><b>C.</b> Cart warnings and optional overdue emails are documented.',
          'The same cart can issue, renew and return multiple items. Staff confirm a cart transaction even for one item, through a workflow that can also handle memberships and fees.',
          'Keep a staff-mediated workflow and per-loan dates. A dedicated outstanding-loan list fits the proposed desk’s narrower process.'],
     ], [76, 156, 142, 115])
@@ -164,9 +156,9 @@ def draw_report(path, args):
     ], [193, 54, 188, 54])
 
     sub('Technology choices and trade-offs')
-    p(f'The architecture priorities are record integrity, short desk interactions and low setup effort. The choice of one deployable web application follows the trade-off and architecture-characteristic approach in {source_link("6", "Fundamentals of Software Architecture")}.')
-    p(f'<b>Python and Django 5.2, server-rendered HTML/CSS.</b> Django supplies {source_link("7a", "authentication and permissions")}. Forms and templates support keyboard-driven browser workflows without maintaining a separate front-end application. Flask with SQLite is a viable lightweight alternative. Its {source_link("8", "database tutorial")} builds explicit database access, and the project would need to assemble equivalent permissions, forms and migrations through extensions or custom code. The proposal assumes time to learn Django and budgets that work under setup.')
-    p(f'<b>SQLite for single-host delivery.</b> A {source_link("7c", "conditional unique constraint")} on the asset in open loans protects against duplicate checkout through a {source_link("7d", "partial unique index")}. Short transactions cover issue and return, with an atomic update conditioned on the loan still being open for check-in. Django documents SQLite’s {source_link("7b", "limited write concurrency")}. PostgreSQL is an alternative if the concurrency check exposes persistent lock contention. It adds a managed database or a {source_link("9", "separate server process")}.')
+    p('The architecture priorities are record integrity, short desk interactions and low setup effort. The choice of one deployable web application follows the trade-off and architecture-characteristic approach in Fundamentals of Software Architecture.')
+    p('<b>Python and Django 5.2, server-rendered HTML/CSS.</b> Django supplies authentication and permissions. Forms and templates support keyboard-driven browser workflows without maintaining a separate front-end application. Flask with SQLite is a viable lightweight alternative. Its database tutorial builds explicit database access, and the project would need to assemble equivalent permissions, forms and migrations through extensions or custom code. The proposal assumes time to learn Django and budgets that work under setup.')
+    p('<b>SQLite for single-host delivery.</b> A conditional unique constraint on the asset in open loans protects against duplicate checkout through a partial unique index. Short transactions cover issue and return, with an atomic update conditioned on the loan still being open for check-in. Django documents SQLite’s limited write concurrency. PostgreSQL is an alternative if the concurrency check exposes persistent lock contention. It adds a managed database or a separate server process.')
     p('<b>Data and access.</b> Keep a borrower code and display name only. Restrict loan access to authenticated operators and use framework-provided request protection. Store timestamps in UTC and display them in the lab’s time zone. Derive active and overdue status from the loan record. The overdue rule is an open loan with due time strictly before the current time.')
 
     section('Project evidence and references')
@@ -175,17 +167,18 @@ def draw_report(path, args):
 
     sub('Repository and task board')
     if args.repository_url and args.board_url:
-        p(f'{hyperlink("Project repository", args.repository_url)} and {hyperlink("Project task board", args.board_url)}. See <b>docs/prior-work.md</b> for the starting snapshot and <b>docs/ai-log.md</b> for the AI use log.')
+        p(f'<b>Project repository</b> {escape(args.repository_url)}<br/><b>Project task board</b> {escape(args.board_url)}. See <b>docs/prior-work.md</b> for the starting snapshot and <b>docs/ai-log.md</b> for the AI use log.')
     else:
         location = 'The ZIP is embedded in this PDF.' if args.attach else 'The ZIP is supplied separately.'
         p(f'The project repository and versioned <b>TASK_BOARD.md</b> are supplied in <b>equipment-loan-register.zip</b>. {location} The archive includes Git history, the prior-work snapshot and the AI log. Reviewer-accessible hosted URLs are pending.')
 
     sub('AI Use Statement')
-    p('OpenAI Codex was used to propose topics, locate and check public sources, draft and format the report, prepare the comparison matrix, develop the baseline and evaluation plan, and prepare the board, prior-work record and defence notes. Key prompts are recorded in <b>docs/ai-log.md</b>. The student is responsible for verifying the claims and explaining the work during the defence.')
+    p('OpenAI Codex was used to search for references.')
 
     sub('References')
-    for label, url in SOURCES.values():
-        p(hyperlink(label, url), 'ref')
+    p('Source URLs are listed in <b>docs/references.md</b> in the companion archive.')
+    for label, _ in SOURCES.values():
+        p(escape(label), 'ref')
 
     def draw_furniture(canvas, document):
         canvas.setTitle('PA1 - Equipment Loan Register')
