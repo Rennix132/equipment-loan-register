@@ -138,12 +138,12 @@ def draw_report(path, args):
 
     section('Baseline and evaluation')
     sub('Structured spreadsheet baseline')
-    p('Use a workbook as a reproducible reference workflow for a desk without a dedicated application. The workbook will have Assets, Borrowers and Loans sheets. The Loans sheet will use one row per loan, dropdown validation for tags and borrower IDs, and filters for active loans. An overdue formula marks rows whose return timestamp is blank and whose due timestamp is earlier than a fixed evaluation time. Staff check active loans before adding a row and enter the return timestamp on that same row.')
-    p('Both conditions have equivalent input fields, the same task instructions and the same record counts. The workbook gets dropdowns and an overdue filter because both are realistic for an organized manual workflow. The baseline is a reference process for evaluation. The local lab’s actual tools have yet to be established.')
+    p('The reference workbook has Assets, Borrowers and Loans sheets, with one row per loan, dropdowns for asset tags and borrower IDs, and an active-loan filter. An overdue formula flags open rows with due times before the fixed evaluation time. Staff check for an active loan before adding a row and record the return on the original row.')
+    p('Both tools use equivalent data, inputs and tasks. Dropdowns and an overdue filter represent a practical manual workflow. The local lab’s actual tools still need to be confirmed.')
 
     sub('Comparison protocol')
-    p('Prepare matched datasets with 200 assets, 60 borrowers, 300 closed loans and 40 open loans, including 12 overdue. Use the same computer, an equivalent start screen after login, a short practice period for both tools, and a reset before each timed run. Ask four volunteers familiar with desk work to complete two checkouts, two returns and one overdue lookup in each tool. Counterbalance tool order and use equivalent task variants. Record task time, completion and errors, including incorrect tags, borrower IDs, deadlines or returned rows.')
-    p('Time begins when the task is revealed and ends at a correct saved record or at submission of the overdue list. Record incomplete or wrong outcomes separately and report medians for successful tasks alongside completion counts. If volunteer access falls through, run the protocol as a developer pilot and report the reduced evidence explicitly.')
+    p('Prepare matched datasets with 200 assets, 60 borrowers, 300 closed loans and 40 open loans, including 12 overdue. Use the same computer, equivalent start screens, equal practice time and a dataset reset before each run. Ask four volunteers familiar with desk work to complete two checkouts, two returns and one overdue lookup per tool. Counterbalance tool order and use equivalent task variants.')
+    p('Time each task from prompt to saved record or submitted overdue list. Record completion and errors, including wrong tags, borrowers, deadlines or rows. Report successful-task medians and completion counts. If volunteers are unavailable, label the developer-only run as a pilot.')
 
     sub('Acceptance targets and checks')
     table(['Metric', 'Target', 'Verification'], [
