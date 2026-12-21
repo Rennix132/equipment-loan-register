@@ -87,7 +87,11 @@ def draw_report(path, args):
     p('Problem Definition and Related Work', 'subtitle')
     p(f'<b>{escape(args.name)}</b> &nbsp;&nbsp; Student ID {escape(args.student_id)}<br/>Individual graduation project &nbsp;&nbsp; Week 2')
 
-    sub('Problem and evidence')
+    sub('1. Project objective')
+    p('Build and evaluate a small browser-based register that gives desk staff a current record of availability, borrower responsibility and return deadlines for individually tagged equipment.')
+
+    sub('2. Task requirements')
+    sub('2A. Problem definition and objectives')
     p('At a shared campus equipment desk, staff need to know whether a specific tagged item is available, who has it if it is out, and when it is due. When checkout and return records are incomplete or out of date, staff cannot reliably make that decision or follow up on late loans. The same uncertainty affects the next borrower who needs the item for coursework.')
     p('Barnard College’s equipment room policy requires patrons to return gear by a scheduled end time and explains that late returns limit access for other users. The Cronkite Equipment Lab policy at Arizona State University sets a maximum loan period and uses assigned return times and consequences for late returns. These policies establish why borrower and deadline records matter in this setting.')
     p('The proposed setting is a single university media or teaching lab. Its actual tools, loan volume and incident rate are unknown. A short walkthrough with the custodian should verify the workflow and whether overdue tracking is a local pain point before implementation.')
@@ -95,14 +99,52 @@ def draw_report(path, args):
     sub('Stakeholders')
     p('<b>Lab assistants</b> record handovers and check outstanding loans. <b>Borrowers</b> are students or instructors who need equipment for coursework. The <b>lab manager</b> owns the lending process and decides which staff can operate the register.')
 
-    sub('Aim and objectives')
-    p('<b>Aim.</b> Build and evaluate a small browser-based register that gives desk staff a current record of availability, borrower responsibility and return deadlines for individually tagged equipment.')
+    sub('Specific objectives')
     p('<b>1.</b> Link each checkout to one tagged asset, one borrower, a due date and time, and the issuing operator.<br/><b>2.</b> Record returns, preserve loan history, and enforce at most one open loan per asset.<br/><b>3.</b> Provide an overdue view that staff can use to identify the borrower and deadline.<br/><b>4.</b> Test operational accuracy and compare task time and errors against a structured spreadsheet.')
 
     sub('Planning assumptions')
     p('One student, 150 course hours, one site and time zone, up to 200 assets and up to three concurrent staff sessions. Development and evaluation use synthetic records. These are scope assumptions and should be checked with the local lab.')
 
-    section('Comparison of existing solutions')
+    section('2B. Critical analysis and technical choices')
+    p('Section 3 compares Snipe-IT, Cheqroom and myTurn on item availability, the checkout and return lifecycle, and overdue handling. The evaluation below compares the proposed register with a structured spreadsheet.')
+
+    sub('Structured spreadsheet baseline')
+    p('The reference workbook has Assets, Borrowers and Loans sheets, with one row per loan, dropdowns for asset tags and borrower IDs, and an active-loan filter. An overdue formula flags open rows with due times before the fixed evaluation time. Staff check for an active loan before adding a row and record the return on the original row.')
+    p('Both tools use equivalent data, inputs and tasks. Dropdowns and an overdue filter represent a practical manual workflow. The local lab’s actual tools still need to be confirmed.')
+
+    sub('Comparison protocol')
+    p('Prepare matched datasets with 200 assets, 60 borrowers, 300 closed loans and 40 open loans, including 12 overdue. Use the same computer, equivalent start screens, equal practice time and a dataset reset before each run. Ask four volunteers familiar with desk work to complete two checkouts, two returns and one overdue lookup per tool. Counterbalance tool order and use equivalent task variants.')
+    p('Time each task from prompt to saved record or submitted overdue list. Record completion and errors, including wrong tags, borrowers, deadlines or rows. Report successful-task medians and completion counts. If volunteers are unavailable, label the developer-only run as a pilot.')
+
+    sub('Technology choices and trade-offs')
+    p('The architecture priorities are record integrity, short desk interactions and low setup effort. The choice of one deployable web application follows the trade-off and architecture-characteristic approach in Fundamentals of Software Architecture.')
+    p('<b>Python and Django 5.2, server-rendered HTML/CSS.</b> Django supplies authentication and permissions. Forms and templates support keyboard-driven browser workflows without maintaining a separate front-end application. Flask with SQLite is a viable lightweight alternative. Its database tutorial builds explicit database access, and the project would need to assemble equivalent permissions, forms and migrations through extensions or custom code. The proposal assumes time to learn Django and budgets that work under setup.')
+    p('<b>SQLite for single-host delivery.</b> A conditional unique constraint on the asset in open loans protects against duplicate checkout through a partial unique index. Short transactions cover issue and return, with an atomic update conditioned on the loan still being open for check-in. Django documents SQLite’s limited write concurrency. PostgreSQL is an alternative if the concurrency check exposes persistent lock contention. It adds a managed database or a separate server process.')
+    p('<b>Data and access.</b> Keep a borrower code and display name only. Restrict loan access to authenticated operators and use framework-provided request protection. Store timestamps in UTC and display them in the lab’s time zone. Derive active and overdue status from the loan record. The overdue rule is an open loan with due time strictly before the current time.')
+
+    section('2C. Scope and success criteria')
+    sub('Scope')
+    p('<b>In scope.</b> Staff sign-in, administrator-managed operator accounts, searchable tagged equipment, minimal borrower records, one-item checkout and check-in, current loan status, overdue list, and per-asset history. Loans store the issue and return operators and timestamps. The demo uses seeded synthetic records and includes single-host setup and restore instructions.')
+    p('<b>Out of scope.</b> Borrower self-service, reservations, renewals, payments, reminders, scanner integration, multi-site inventory, repairs, campus single sign-on and production rollout. Staff continue to check eligibility and physical condition at the desk.')
+
+    sub('150-hour course budget')
+    table(['Work package', 'Hours', 'Work package', 'Hours'], [
+        ['1. Charter, evidence and scope review', '18', '2. Account setup and migrations', '14'],
+        ['3. Item and borrower records', '18', '4. Checkout, return and history', '32'],
+        ['5. Active and overdue views', '14', '6. Testing and baseline comparison', '26'],
+        ['7. Setup guide, restore and demo', '16', '8. Contingency', '12'],
+    ], [193, 54, 188, 54])
+
+    sub('Acceptance targets and checks')
+    table(['Metric', 'Target', 'Verification'], [
+        ['Core workflow correctness', '12 of 12 scripted cases pass.', 'Check asset lookup, valid checkout, invalid inputs, active-loan conflict, return, repeated return and history. Inspect saved state after failed writes.'],
+        ['Concurrent checkout integrity', 'In 20 of 20 runs, exactly one checkout succeeds and exactly one open loan remains.', 'Submit requests for the same available tag from two independent staff sessions. Inspect responses and stored rows after each run.'],
+        ['Overdue list accuracy', 'Exact expected asset and borrower set in all 10 fixture states.', 'Test a frozen clock with due-before, due-at and due-after cases. Verify that a returned loan never appears in the active overdue list.'],
+        ['Operator access control', 'All six planned authorization checks pass.', 'Check signed-out and signed-in non-operator access for blocked read/write, ordinary operator access, and administrator-only account management.'],
+        ['Desk task performance', 'Median successful overdue lookup at least 25% faster than the workbook. Checkout and return medians no slower, with no additional task errors or failures.', 'Use the paired runs above. Report time and success/error counts per tool and task. Compute percentage improvement against the workbook median.'],
+    ], [111, 159, 219])
+
+    section('3. Required comparison matrix')
     p('The comparison uses official product documentation. The same three criteria apply to all solutions. The fit assessment is based on documented workflows. Usability, measured task times and simultaneous-write behavior are unknown without testing.')
     p('<b>A. Availability.</b> Can staff identify an individual item and tell whether it is available?<br/><b>B. Loan lifecycle.</b> Can staff issue it to a specific person with a deadline and record its return?<br/><b>C. Overdue handling.</b> How does the documented workflow surface late loans?')
 
@@ -124,44 +166,7 @@ def draw_report(path, args):
     sub('Implication for the proposed register')
     p('All three products cover the central lending workflow. The project addresses a local fit question: can a single-site desk handle its routine transactions through a small register with one immediate handover form and a direct overdue view? A dedicated form may reduce the steps needed for this setting. The spreadsheet comparison will test that premise. A campus that needs reservations, payments or broader asset management may prefer an existing product.')
 
-    section('Baseline and evaluation')
-    sub('Structured spreadsheet baseline')
-    p('The reference workbook has Assets, Borrowers and Loans sheets, with one row per loan, dropdowns for asset tags and borrower IDs, and an active-loan filter. An overdue formula flags open rows with due times before the fixed evaluation time. Staff check for an active loan before adding a row and record the return on the original row.')
-    p('Both tools use equivalent data, inputs and tasks. Dropdowns and an overdue filter represent a practical manual workflow. The local lab’s actual tools still need to be confirmed.')
-
-    sub('Comparison protocol')
-    p('Prepare matched datasets with 200 assets, 60 borrowers, 300 closed loans and 40 open loans, including 12 overdue. Use the same computer, equivalent start screens, equal practice time and a dataset reset before each run. Ask four volunteers familiar with desk work to complete two checkouts, two returns and one overdue lookup per tool. Counterbalance tool order and use equivalent task variants.')
-    p('Time each task from prompt to saved record or submitted overdue list. Record completion and errors, including wrong tags, borrowers, deadlines or rows. Report successful-task medians and completion counts. If volunteers are unavailable, label the developer-only run as a pilot.')
-
-    sub('Acceptance targets and checks')
-    table(['Metric', 'Target', 'Verification'], [
-        ['Core workflow correctness', '12 of 12 scripted cases pass.', 'Check asset lookup, valid checkout, invalid inputs, active-loan conflict, return, repeated return and history. Inspect saved state after failed writes.'],
-        ['Concurrent checkout integrity', 'In 20 of 20 runs, exactly one checkout succeeds and exactly one open loan remains.', 'Submit requests for the same available tag from two independent staff sessions. Inspect responses and stored rows after each run.'],
-        ['Overdue list accuracy', 'Exact expected asset and borrower set in all 10 fixture states.', 'Test a frozen clock with due-before, due-at and due-after cases. Verify that a returned loan never appears in the active overdue list.'],
-        ['Operator access control', 'All six planned authorization checks pass.', 'Check signed-out and signed-in non-operator access for blocked read/write, ordinary operator access, and administrator-only account management.'],
-        ['Desk task performance', 'Median successful overdue lookup at least 25% faster than the workbook. Checkout and return medians no slower, with no additional task errors or failures.', 'Use the paired runs above. Report time and success/error counts per tool and task. Compute percentage improvement against the workbook median.'],
-    ], [111, 159, 219])
-
-    section('MVP, effort and technology')
-    sub('Scope')
-    p('<b>In scope.</b> Staff sign-in, administrator-managed operator accounts, searchable tagged equipment, minimal borrower records, one-item checkout and check-in, current loan status, overdue list, and per-asset history. Loans store the issue and return operators and timestamps. The demo uses seeded synthetic records and includes single-host setup and restore instructions.')
-    p('<b>Out of scope.</b> Borrower self-service, reservations, renewals, payments, reminders, scanner integration, multi-site inventory, repairs, campus single sign-on and production rollout. Staff continue to check eligibility and physical condition at the desk.')
-
-    sub('150-hour course budget')
-    table(['Work package', 'Hours', 'Work package', 'Hours'], [
-        ['1. Charter, evidence and scope review', '18', '2. Account setup and migrations', '14'],
-        ['3. Item and borrower records', '18', '4. Checkout, return and history', '32'],
-        ['5. Active and overdue views', '14', '6. Testing and baseline comparison', '26'],
-        ['7. Setup guide, restore and demo', '16', '8. Contingency', '12'],
-    ], [193, 54, 188, 54])
-
-    sub('Technology choices and trade-offs')
-    p('The architecture priorities are record integrity, short desk interactions and low setup effort. The choice of one deployable web application follows the trade-off and architecture-characteristic approach in Fundamentals of Software Architecture.')
-    p('<b>Python and Django 5.2, server-rendered HTML/CSS.</b> Django supplies authentication and permissions. Forms and templates support keyboard-driven browser workflows without maintaining a separate front-end application. Flask with SQLite is a viable lightweight alternative. Its database tutorial builds explicit database access, and the project would need to assemble equivalent permissions, forms and migrations through extensions or custom code. The proposal assumes time to learn Django and budgets that work under setup.')
-    p('<b>SQLite for single-host delivery.</b> A conditional unique constraint on the asset in open loans protects against duplicate checkout through a partial unique index. Short transactions cover issue and return, with an atomic update conditioned on the loan still being open for check-in. Django documents SQLite’s limited write concurrency. PostgreSQL is an alternative if the concurrency check exposes persistent lock contention. It adds a managed database or a separate server process.')
-    p('<b>Data and access.</b> Keep a borrower code and display name only. Restrict loan access to authenticated operators and use framework-provided request protection. Store timestamps in UTC and display them in the lab’s time zone. Derive active and overdue status from the loan record. The overdue rule is an open loan with due time strictly before the current time.')
-
-    section('Project evidence and references')
+    section('4. Submission evidence and references')
     sub('Individual contribution and prior-work snapshot')
     p(f'{escape(args.name)} selected the topic and is the sole student responsible for reviewing the evidence, validating the local workflow, implementing and testing the software, maintaining the repository and defending the work. The PA1 draft and planning artifacts were prepared with AI assistance. No earlier prototype, dataset or code was supplied or incorporated. Development and evaluation are planned course work.')
 
@@ -176,9 +181,8 @@ def draw_report(path, args):
     p('OpenAI Codex was used to search for references.')
 
     sub('References')
-    p('Source URLs are listed in <b>docs/references.md</b> in the companion archive.')
-    for label, _ in SOURCES.values():
-        p(escape(label), 'ref')
+    for label, url in SOURCES.values():
+        p(f'<link href="{escape(url, quote=True)}" color="#000000"><u>{escape(label)}</u></link>', 'ref')
 
     def draw_furniture(canvas, document):
         canvas.setTitle('PA1 - Equipment Loan Register')
