@@ -1,0 +1,15 @@
+{
+  "browser": "159.0.8154.113",
+  "desktop_width": 1366,
+  "small_screen_width": 390,
+  "flow": [
+    "sign in",
+    "overdue filter",
+    "search CAM-001",
+    "check out",
+    "return",
+    "verify history and availability",
+    "sign out"
+  ],
+  "result": "pass"
+}
