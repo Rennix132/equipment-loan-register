@@ -1,0 +1,45 @@
+{% extends 'loans/base.html' %}
+{% block title %}Equipment · Loan Register{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <h1>Equipment</h1>
+  <form class="search" method="get" role="search">
+    <input type="hidden" name="status" value="{{ status }}">
+    <label class="visually-hidden" for="q">Search by asset tag or name</label>
+    <input type="search" id="q" name="q" maxlength="120" value="{{ keyword }}" placeholder="Search by asset tag or name">
+    <button type="submit">Search</button>
+  </form>
+</div>
+<nav class="filters" aria-label="Filter equipment">
+  <a class="filter{% if status == 'all' %} selected{% endif %}" href="?status=all&amp;q={{ keyword|urlencode }}" {% if status == 'all' %}aria-current="page"{% endif %}><span>All equipment</span><strong>{{ counts.all }}</strong></a>
+  <a class="filter{% if status == 'available' %} selected{% endif %}" href="?status=available&amp;q={{ keyword|urlencode }}" {% if status == 'available' %}aria-current="page"{% endif %}><span>Available</span><strong>{{ counts.available }}</strong></a>
+  <a class="filter{% if status == 'on-loan' %} selected{% endif %}" href="?status=on-loan&amp;q={{ keyword|urlencode }}" {% if status == 'on-loan' %}aria-current="page"{% endif %}><span>On loan</span><strong>{{ counts.borrowed }}</strong></a>
+  <a class="filter overdue{% if status == 'overdue' %} selected{% endif %}" href="?status=overdue&amp;q={{ keyword|urlencode }}" {% if status == 'overdue' %}aria-current="page"{% endif %}><span>Overdue</span><strong>{{ counts.overdue }}</strong></a>
+</nav>
+<section class="panel" aria-labelledby="list-title">
+  <div class="panel-heading"><h2 id="list-title">Inventory</h2><span>{{ items.paginator.count }} result{{ items.paginator.count|pluralize }}</span></div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">Asset tag</th><th scope="col">Equipment</th><th scope="col">Status</th><th scope="col">Borrower</th><th scope="col">Return deadline</th></tr></thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td class="asset-tag">{{ item.tag }}</td>
+            <td><a class="record-link" href="{% url 'equipment' item.pk %}">{{ item.name }}</a></td>
+            <td>{% if item.open_due and item.open_due < now %}<span class="badge late">Overdue</span>{% elif item.has_loan %}<span class="badge loan">On loan</span>{% else %}<span class="badge available">Available</span>{% endif %}</td>
+            <td>{% if item.open_borrower %}{{ item.open_borrower }} <small>{{ item.open_code }}</small>{% else %}—{% endif %}</td>
+            <td>{{ item.open_due|date:'d M Y, H:i'|default:'—' }}</td>
+          </tr>
+        {% empty %}<tr><td colspan="5" class="empty">No equipment matches this view. {% if keyword or status != 'all' %}<a href="{% url 'inventory' %}">Clear filters</a>{% endif %}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if items.has_other_pages %}
+  <nav class="pagination" aria-label="Inventory pages">
+    {% if items.has_previous %}<a href="?page={{ items.previous_page_number }}&amp;status={{ status }}&amp;q={{ keyword|urlencode }}">Previous</a>{% endif %}
+    <span>Page {{ items.number }} of {{ items.paginator.num_pages }}</span>
+    {% if items.has_next %}<a href="?page={{ items.next_page_number }}&amp;status={{ status }}&amp;q={{ keyword|urlencode }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

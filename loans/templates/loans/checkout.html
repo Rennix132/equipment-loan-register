@@ -1,0 +1,16 @@
+{% extends 'loans/base.html' %}
+{% block title %}Check out {{ asset.tag }} · Loan Register{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'equipment' asset.pk %}">← {{ asset.name }}</a>
+<h1>Check out equipment</h1>
+<section class="panel form-panel" aria-label="New loan">
+  <div class="panel-heading"><h2>{{ asset.name }}</h2><span class="asset-tag">{{ asset.tag }}</span></div>
+  <form method="post" class="desk-form">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.borrower.label_tag }}{{ form.borrower }}{{ form.borrower.errors }}</div>
+    <div>{{ form.due_at.label_tag }}{{ form.due_at }}<p class="field-hint">Lab time: {{ lab_zone }}</p>{{ form.due_at.errors }}</div>
+    <div class="form-actions"><button type="submit">Confirm checkout</button><a href="{% url 'equipment' asset.pk %}">Cancel</a></div>
+  </form>
+</section>
+{% endblock %}

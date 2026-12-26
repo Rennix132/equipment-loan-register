@@ -1,0 +1,16 @@
+{% extends 'loans/base.html' %}
+{% block title %}Sign in · Equipment Loan Register{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <section class="panel form-panel" aria-labelledby="signin-title">
+    <div class="panel-heading"><h1 id="signin-title">Staff sign-in</h1></div>
+    <form method="post" class="desk-form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit">Sign in</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
